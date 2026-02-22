@@ -1,0 +1,15 @@
+pandas
+numpy
+nltk
+scikit-learn
+tensorflow
+transformers
+torch
+xgboost
+lightgbm
+pyqt5
+wxpython
+kivy
+pysimplegui
+nlpaug
+google-trans-new
