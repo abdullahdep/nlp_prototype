@@ -3,7 +3,7 @@ from tensorflow.keras.layers import Embedding, LSTM, GRU, Dense, Dropout, Conv1D
 from tensorflow.keras.preprocessing.text import Tokenizer
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 from sklearn.model_selection import train_test_split
-from transformers import BertTokenizer, TFBertForSequenceClassification, pipeline
+from transformers import pipeline
 import tensorflow as tf
 import numpy as np
 

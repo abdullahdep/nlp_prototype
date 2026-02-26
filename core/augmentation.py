@@ -7,21 +7,27 @@ import nlpaug.augmenter.word as naw
 import nlpaug.augmenter.sentence as nas
 
 # Download required NLTK data
-try:
-    nltk.data.find('tokenizers/punkt')
-except LookupError:
-    nltk.download('punkt')
+def download_nltk_resources():
+    """Download all required NLTK resources"""
+    resources = [
+        ('tokenizers/punkt_tab', 'punkt_tab'),
+        ('tokenizers/punkt', 'punkt'),
+        ('corpora/wordnet', 'wordnet'),
+        ('corpora/stopwords', 'stopwords'),
+        ('taggers/averaged_perceptron_tagger', 'averaged_perceptron_tagger')
+    ]
+    
+    for resource_path, resource_name in resources:
+        try:
+            nltk.data.find(resource_path)
+        except LookupError:
+            try:
+                nltk.download(resource_name, quiet=True)
+            except:
+                pass
 
-try:
-    nltk.data.find('corpora/wordnet')
-except LookupError:
-    nltk.download('wordnet')
-
-try:
-    nltk.data.find('corpora/stopwords')
-except LookupError:
-    nltk.download('stopwords')
-
+# Download resources on module import
+download_nltk_resources()
 
 def synonym_replacement(text_series, num_replacements=2):
     """Replace random synonyms in the text"""
@@ -62,13 +68,17 @@ def get_synonyms(word):
 def random_insertion(text_series, num_new_words=2):
     """Randomly insert synonyms at random locations"""
     def insert_words(text):
-        words = word_tokenize(str(text).lower())
-        new_words = words.copy()
-        
-        for _ in range(num_new_words):
-            add_word(new_words)
-        
-        return ' '.join(new_words)
+        try:
+            words = word_tokenize(str(text).lower())
+            new_words = words.copy()
+            
+            for _ in range(num_new_words):
+                add_word(new_words)
+            
+            return ' '.join(new_words)
+        except Exception as e:
+            # If tokenization fails, return original text
+            return str(text)
     
     return text_series.apply(insert_words)
 
@@ -94,16 +104,19 @@ def add_word(new_words):
 def random_swap(text_series, num_swaps=2):
     """Randomly swap words in the text"""
     def swap_words(text):
-        words = word_tokenize(str(text).lower())
-        new_words = words.copy()
-        
-        for _ in range(num_swaps):
-            if len(new_words) >= 2:
-                idx1 = random.randint(0, len(new_words) - 1)
-                idx2 = random.randint(0, len(new_words) - 1)
-                new_words[idx1], new_words[idx2] = new_words[idx2], new_words[idx1]
-        
-        return ' '.join(new_words)
+        try:
+            words = word_tokenize(str(text).lower())
+            new_words = words.copy()
+            
+            for _ in range(num_swaps):
+                if len(new_words) >= 2:
+                    idx1 = random.randint(0, len(new_words) - 1)
+                    idx2 = random.randint(0, len(new_words) - 1)
+                    new_words[idx1], new_words[idx2] = new_words[idx2], new_words[idx1]
+            
+            return ' '.join(new_words)
+        except Exception:
+            return str(text)
     
     return text_series.apply(swap_words)
 
@@ -111,21 +124,24 @@ def random_swap(text_series, num_swaps=2):
 def random_deletion(text_series, p=0.1):
     """Randomly delete words with probability p"""
     def delete_words(text):
-        words = word_tokenize(str(text).lower())
-        
-        if len(words) == 1:
-            return words[0]
-        
-        new_words = []
-        for word in words:
-            r = random.uniform(0, 1)
-            if r > p:
-                new_words.append(word)
-        
-        if len(new_words) == 0:
-            return random.choice(words)
-        
-        return ' '.join(new_words)
+        try:
+            words = word_tokenize(str(text).lower())
+            
+            if len(words) == 1:
+                return words[0]
+            
+            new_words = []
+            for word in words:
+                r = random.uniform(0, 1)
+                if r > p:
+                    new_words.append(word)
+            
+            if len(new_words) == 0:
+                return random.choice(words)
+            
+            return ' '.join(new_words)
+        except Exception:
+            return str(text)
     
     return text_series.apply(delete_words)
 
@@ -167,9 +183,12 @@ def paraphrasing(text_series):
 def sentence_shuffling(text_series):
     """Shuffle the order of sentences in the text"""
     def shuffle_sentences(text):
-        sentences = sent_tokenize(str(text))
-        random.shuffle(sentences)
-        return ' '.join(sentences)
+        try:
+            sentences = sent_tokenize(str(text))
+            random.shuffle(sentences)
+            return ' '.join(sentences)
+        except Exception:
+            return str(text)
     
     return text_series.apply(shuffle_sentences)
 

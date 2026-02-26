@@ -1,0 +1,5 @@
+text,label,rating,date,author,verified
+Good,pos,5,2024-01-01,John,yes
+Bad,neg,1,2024-01-02,Jane,no
+Good,pos,5,2024-01-03,Bob,yes
+Bad,neg,1,2024-01-04,Alice,yes

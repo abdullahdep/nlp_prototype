@@ -33,21 +33,36 @@ def analyze_dataset(df):
         'total_samples': len(df),
         'missing_values': df.isnull().sum().to_dict(),
         'columns': list(df.columns),
-        'dtypes': df.dtypes.to_dict()
+        'dtypes': df.dtypes.to_dict(),
+        'text_column': None,
+        'text_candidates': []
     }
     
-    # Check for text column
+    # Find all object-type columns (potential text columns)
+    text_candidates = []
     for col in df.columns:
         if df[col].dtype == 'object':
-            text_col = col
             try:
-                analysis['text_column'] = text_col
-                analysis['avg_text_length'] = df[text_col].str.len().mean()
-                analysis['max_text_length'] = df[text_col].str.len().max()
-                analysis['min_text_length'] = df[text_col].str.len().min()
-                analysis['suggestions'] = suggest(df[text_col])
+                avg_length = df[col].astype(str).str.len().mean()
+                text_candidates.append((col, avg_length))
             except:
                 pass
+    
+    # Sort by average text length (longer texts are more likely to be text columns)
+    text_candidates.sort(key=lambda x: x[1], reverse=True)
+    analysis['text_candidates'] = [col for col, _ in text_candidates]
+    
+    # Set the most likely text column (longest average text)
+    if text_candidates:
+        text_col = text_candidates[0][0]
+        analysis['text_column'] = text_col
+        try:
+            analysis['avg_text_length'] = df[text_col].astype(str).str.len().mean()
+            analysis['max_text_length'] = df[text_col].astype(str).str.len().max()
+            analysis['min_text_length'] = df[text_col].astype(str).str.len().min()
+            analysis['suggestions'] = suggest(df[text_col])
+        except:
+            pass
     
     return analysis
 
